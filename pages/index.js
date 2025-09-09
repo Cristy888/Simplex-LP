@@ -4,12 +4,12 @@ import { Truck, Calculator, BarChart3 } from 'lucide-react'
 
 export default function Home() {
   const [problemData, setProblemData] = useState({
-    supply: [10, 15, 20],
-    demand: [12, 18, 15],
+    supply: ['10', '15', '20'],
+    demand: ['12', '18', '15'],
     costs: [
-      [2, 3, 1],
-      [4, 2, 3],
-      [1, 4, 2]
+      ['2', '3', '1'],
+      ['4', '2', '3'],
+      ['1', '4', '2']
     ]
   })
   
@@ -19,25 +19,28 @@ export default function Home() {
 
   const handleSupplyChange = (index, value) => {
     const newSupply = [...problemData.supply]
-    newSupply[index] = parseInt(value) || 0
+    // Allow empty string for better UX when typing
+    newSupply[index] = value === '' ? '' : (parseInt(value) || 0)
     setProblemData({ ...problemData, supply: newSupply })
   }
 
   const handleDemandChange = (index, value) => {
     const newDemand = [...problemData.demand]
-    newDemand[index] = parseInt(value) || 0
+    // Allow empty string for better UX when typing
+    newDemand[index] = value === '' ? '' : (parseInt(value) || 0)
     setProblemData({ ...problemData, demand: newDemand })
   }
 
   const handleCostChange = (row, col, value) => {
     const newCosts = problemData.costs.map(row => [...row])
-    newCosts[row][col] = parseInt(value) || 0
+    // Allow empty string for better UX when typing
+    newCosts[row][col] = value === '' ? '' : (parseInt(value) || 0)
     setProblemData({ ...problemData, costs: newCosts })
   }
 
   const addSource = () => {
-    const newSupply = [...problemData.supply, 0]
-    const newCosts = [...problemData.costs, new Array(problemData.demand.length).fill(0)]
+    const newSupply = [...problemData.supply, '']
+    const newCosts = [...problemData.costs, new Array(problemData.demand.length).fill('')]
     setProblemData({ ...problemData, supply: newSupply, costs: newCosts })
   }
 
@@ -50,8 +53,8 @@ export default function Home() {
   }
 
   const addDestination = () => {
-    const newDemand = [...problemData.demand, 0]
-    const newCosts = problemData.costs.map(row => [...row, 0])
+    const newDemand = [...problemData.demand, '']
+    const newCosts = problemData.costs.map(row => [...row, ''])
     setProblemData({ ...problemData, demand: newDemand, costs: newCosts })
   }
 
@@ -69,12 +72,21 @@ export default function Home() {
     setResult(null)
 
     try {
+      // Convert string values back to numbers for the API
+      const dataToSend = {
+        supply: problemData.supply.map(val => val === '' ? 0 : parseInt(val) || 0),
+        demand: problemData.demand.map(val => val === '' ? 0 : parseInt(val) || 0),
+        costs: problemData.costs.map(row => 
+          row.map(val => val === '' ? 0 : parseInt(val) || 0)
+        )
+      }
+
       const response = await fetch('/api/solve', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(problemData),
+        body: JSON.stringify(dataToSend),
       })
 
       const data = await response.json()
@@ -103,12 +115,31 @@ export default function Home() {
       </Head>
 
       <div className="container">
-        <header style={{ textAlign: 'center', marginBottom: '3rem' }}>
-          <h1 style={{ fontSize: '2.5rem', marginBottom: '1rem', color: '#1a365d' }}>
-            <Truck style={{ marginRight: '1rem', display: 'inline' }} />
+        <header style={{ 
+          textAlign: 'center', 
+          marginBottom: '3rem',
+          padding: '0 1rem'
+        }}>
+          <h1 style={{ 
+            fontSize: '2.5rem', 
+            marginBottom: '1rem', 
+            color: '#1a365d',
+            lineHeight: '1.2'
+          }}>
+            <Truck style={{ 
+              marginRight: '1rem', 
+              display: 'inline',
+              width: '2.5rem',
+              height: '2.5rem'
+            }} />
             Optimizare Transport
           </h1>
-          <p style={{ fontSize: '1.2rem', color: '#2d3748', marginBottom: '2rem' }}>
+          <p style={{ 
+            fontSize: '1.2rem', 
+            color: '#2d3748', 
+            marginBottom: '2rem',
+            lineHeight: '1.4'
+          }}>
             Rezolvă probleme de transport folosind programare liniară
           </p>
           
@@ -173,10 +204,25 @@ export default function Home() {
               <p style={{ fontSize: '0.9rem', color: '#4a5568', marginBottom: '1rem' }}>
                 Introduceți cantitatea de produse disponibilă la fiecare depozit/sursă
               </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div style={{ 
+                display: 'flex', 
+                flexWrap: 'wrap', 
+                gap: '0.75rem',
+                alignItems: 'center'
+              }}>
                 {problemData.supply.map((value, index) => (
-                  <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <label style={{ fontSize: '0.9rem' }}>S{index + 1}:</label>
+                  <div key={index} style={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    gap: '0.5rem',
+                    flex: '1 1 auto',
+                    minWidth: '200px'
+                  }}>
+                    <label style={{ 
+                      fontSize: '0.9rem',
+                      minWidth: '30px',
+                      flexShrink: 0
+                    }}>S{index + 1}:</label>
                     <input
                       type="number"
                       value={value}
@@ -187,7 +233,8 @@ export default function Home() {
                         border: '2px solid #e2e8f0',
                         borderRadius: '6px',
                         fontSize: '0.9rem',
-                        fontWeight: '500'
+                        fontWeight: '500',
+                        minHeight: '36px'
                       }}
                       min="0"
                     />
@@ -200,7 +247,12 @@ export default function Home() {
                           border: 'none', 
                           padding: '0.25rem 0.5rem', 
                           borderRadius: '3px',
-                          cursor: 'pointer'
+                          cursor: 'pointer',
+                          minHeight: '36px',
+                          minWidth: '36px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
                         }}
                       >
                         ×
@@ -208,7 +260,11 @@ export default function Home() {
                     )}
                   </div>
                 ))}
-                <button onClick={addSource} className="btn" style={{ padding: '0.5rem 1rem' }}>
+                <button onClick={addSource} className="btn" style={{ 
+                  padding: '0.5rem 1rem',
+                  minHeight: '36px',
+                  flex: '0 0 auto'
+                }}>
                   + Sursă
                 </button>
               </div>
@@ -222,10 +278,25 @@ export default function Home() {
               <p style={{ fontSize: '0.9rem', color: '#4a5568', marginBottom: '1rem' }}>
                 Introduceți cantitatea de produse necesară la fiecare magazin/destinație
               </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div style={{ 
+                display: 'flex', 
+                flexWrap: 'wrap', 
+                gap: '0.75rem',
+                alignItems: 'center'
+              }}>
                 {problemData.demand.map((value, index) => (
-                  <div key={index} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <label style={{ fontSize: '0.9rem' }}>D{index + 1}:</label>
+                  <div key={index} style={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    gap: '0.5rem',
+                    flex: '1 1 auto',
+                    minWidth: '200px'
+                  }}>
+                    <label style={{ 
+                      fontSize: '0.9rem',
+                      minWidth: '30px',
+                      flexShrink: 0
+                    }}>D{index + 1}:</label>
                     <input
                       type="number"
                       value={value}
@@ -236,7 +307,8 @@ export default function Home() {
                         border: '2px solid #e2e8f0',
                         borderRadius: '6px',
                         fontSize: '0.9rem',
-                        fontWeight: '500'
+                        fontWeight: '500',
+                        minHeight: '36px'
                       }}
                       min="0"
                     />
@@ -249,7 +321,12 @@ export default function Home() {
                           border: 'none', 
                           padding: '0.25rem 0.5rem', 
                           borderRadius: '3px',
-                          cursor: 'pointer'
+                          cursor: 'pointer',
+                          minHeight: '36px',
+                          minWidth: '36px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
                         }}
                       >
                         ×
@@ -257,7 +334,11 @@ export default function Home() {
                     )}
                   </div>
                 ))}
-                <button onClick={addDestination} className="btn" style={{ padding: '0.5rem 1rem' }}>
+                <button onClick={addDestination} className="btn" style={{ 
+                  padding: '0.5rem 1rem',
+                  minHeight: '36px',
+                  flex: '0 0 auto'
+                }}>
                   + Destinație
                 </button>
               </div>
@@ -271,7 +352,7 @@ export default function Home() {
               <p style={{ fontSize: '0.9rem', color: '#4a5568', marginBottom: '1rem' }}>
                 Introduceți costul transportului de la fiecare sursă la fiecare destinație (ex: lei/tonă, euro/km)
               </p>
-              <div style={{ overflowX: 'auto' }}>
+              <div className="table-container">
                 <table className="table" style={{ fontSize: '0.9rem' }}>
                   <thead>
                     <tr>
@@ -298,7 +379,8 @@ export default function Home() {
                                 borderRadius: '6px',
                                 fontSize: '0.85rem',
                                 fontWeight: '500',
-                                textAlign: 'center'
+                                textAlign: 'center',
+                                minHeight: '36px'
                               }}
                               min="0"
                             />
@@ -406,7 +488,7 @@ export default function Home() {
                     </div>
                   </div>
                   
-                  <div style={{ overflowX: 'auto' }}>
+                  <div className="table-container">
                     <table className="table solution-table">
                       <thead>
                         <tr>
